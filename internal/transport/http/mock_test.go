@@ -14,7 +14,6 @@ import (
 	reflect "reflect"
 	uuid "uuid"
 
-	models "github.com/gmalka/walletTest/internal/models"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -58,7 +57,7 @@ func (mr *MockWallerServiceMockRecorder) GetBalance(ctx, id any) *gomock.Call {
 }
 
 // UpdateBalance mocks base method.
-func (m *MockWallerService) UpdateBalance(ctx context.Context, id uuid.UUID, operation models.Operation, amount int64) error {
+func (m *MockWallerService) UpdateBalance(ctx context.Context, id uuid.UUID, operation string, amount int64) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpdateBalance", ctx, id, operation, amount)
 	ret0, _ := ret[0].(error)

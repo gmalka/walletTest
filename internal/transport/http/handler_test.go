@@ -66,7 +66,7 @@ func TestWalletHandler_UpdateBalance(t *testing.T) {
 			name: "ERROR: unknown operation",
 			body: fmt.Sprintf(`{"valletId":%q,"operationType":"UNKNOWN","amount":100}`, id.String()),
 			mockFunc: func(service *MockWallerService) {
-				service.EXPECT().UpdateBalance(gomock.Any(), id, models.Operation("UNKNOWN"), int64(100)).Return(invalidOperation)
+				service.EXPECT().UpdateBalance(gomock.Any(), id, "UNKNOWN", int64(100)).Return(invalidOperation)
 			},
 			wantStatus:  http.StatusBadRequest,
 			wantMessage: "can't UpdateBalance: Invalid operation type",

@@ -7,6 +7,7 @@ import (
 
 	"github.com/gmalka/walletTest/internal/errorcustom"
 	"github.com/gmalka/walletTest/internal/models"
+	"github.com/rs/zerolog/log"
 )
 
 type WalletHandler struct {
@@ -33,6 +34,11 @@ func (h *WalletHandler) UpdateBalance(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, models.MessageResponse{Message: "OK"})
+	log.Debug().
+		Str("wallet_id", id.String()).
+		Str("operation", req.OperationType).
+		Int("status", http.StatusOK).
+		Msg("Wallet balance updated")
 }
 
 func (h *WalletHandler) GetBalance(w http.ResponseWriter, r *http.Request) {
@@ -51,6 +57,10 @@ func (h *WalletHandler) GetBalance(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, models.BalanceResponse{
 		Balance: balance,
 	})
+	log.Debug().
+		Str("wallet_id", id.String()).
+		Int("status", http.StatusOK).
+		Msg("Wallet balance retrieved")
 }
 
 func (h *WalletHandler) Ready(w http.ResponseWriter, r *http.Request) {

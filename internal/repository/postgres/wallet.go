@@ -22,11 +22,11 @@ type WalletRepository struct {
 
 func (w *WalletRepository) Deposit(ctx context.Context, id uuid.UUID, amount int64) error {
 	_, err := w.db.ExecContext(ctx, "INSERT INTO wallets (id, balance) VALUES($1, $2) ON CONFLICT (id) DO UPDATE SET balance=wallets.balance+$2", id, amount)
-    if err != nil {
-        return errorcustom.DbError.WithCause(err).WithCode(http.StatusInternalServerError)
-    }
+	if err != nil {
+		return errorcustom.DbError.WithCause(err).WithCode(http.StatusInternalServerError)
+	}
 
-    return nil
+	return nil
 }
 
 func (w *WalletRepository) Withdraw(ctx context.Context, id uuid.UUID, amount int64) error {
@@ -40,13 +40,13 @@ func (w *WalletRepository) Withdraw(ctx context.Context, id uuid.UUID, amount in
 	}
 
 	affectedCount, err := result.RowsAffected()
-    if err != nil {
-        return errorcustom.DbError.WithCause(err).WithCode(http.StatusInternalServerError)
-    }
+	if err != nil {
+		return errorcustom.DbError.WithCause(err).WithCode(http.StatusInternalServerError)
+	}
 
-    if affectedCount == 0 {
-        return errorcustom.ErrWalletNotFound.WithCode(http.StatusNotFound)
-    }
+	if affectedCount == 0 {
+		return errorcustom.ErrWalletNotFound.WithCode(http.StatusNotFound)
+	}
 
 	return nil
 }

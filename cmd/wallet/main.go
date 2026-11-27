@@ -14,10 +14,22 @@ import (
 	"github.com/gmalka/walletTest/internal/repository/postgres"
 	"github.com/gmalka/walletTest/internal/service/wallet"
 	walletHTTP "github.com/gmalka/walletTest/internal/transport/http"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
 func main() {
+	logger := zerolog.New(os.Stderr).With().Timestamp().Logger()
+	logLevel := zerolog.InfoLevel
+	if value := os.Getenv("LOG_LEVEL"); value != "" {
+		level, err := zerolog.ParseLevel(value)
+		if err != nil {
+			logger.Fatal().Err(err).Msg("Invalid LOG_LEVEL")
+		}
+		logLevel = level
+	}
+	log.Logger = logger.Level(logLevel)
+
 	if err := run(); err != nil {
 		log.Fatal().Err(err).Msg("Wallet application stopped")
 	}
@@ -62,11 +74,11 @@ func run() error {
 		log.Info().Str("addr", server.Addr).Msg("Starting HTTP server")
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Err(err).Msg("HTTP server failed")
+			stop()
 		}
 	}()
 
 	<-ctx.Done()
-	stop()
 
 	log.Info().Msg("Shutting down HTTP server")
 	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), 5*time.Second)

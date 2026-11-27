@@ -18,7 +18,7 @@ func TestWalletService_UpdateBalance(t *testing.T) {
 	notEnoughMoney := errorcustom.NotEnoughtMoney.WithCode(http.StatusConflict)
 	tests := []struct {
 		name      string
-		operation models.Operation
+		operation string
 		amount    int64
 		mockFunc  func(storage *Mockstorage)
 		wantErr   error
