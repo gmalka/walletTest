@@ -210,7 +210,7 @@ func runSingleWalletLoad(baseURL string) error {
 	const (
 		targetRPS       = 1800
 		minRPS          = 1000
-		loadDuration    = 5 * time.Second
+		loadDuration    = time.Minute
 		requestCount    = targetRPS * int(loadDuration/time.Second)
 		maxConnections  = 128
 		withdrawEvery   = 90
@@ -233,7 +233,7 @@ func runSingleWalletLoad(baseURL string) error {
 	if err != nil {
 		return fmt.Errorf("кодирование пополнения: %w", err)
 	}
-	withdrawBody, err := json.Marshal(models.WalletRequest{WalletID: id, OperationType: "WITHDRAW", Amount: 10_000})
+	withdrawBody, err := json.Marshal(models.WalletRequest{WalletID: id, OperationType: "WITHDRAW", Amount: int64(expectedBalance + 1)})
 	if err != nil {
 		return fmt.Errorf("кодирование списания: %w", err)
 	}
