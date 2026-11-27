@@ -8,29 +8,62 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./migrations/01_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 3s
       retries: 5
   migrate:
     image: migrate/migrate:v4.19.0
+    env_file:
+      - config.env
     volumes:
-      - ./database/migrate:/migration:ro
-    networks:
-      - mynetwork
+      - ./migrations:/migrations:ro
     entrypoint:
-      [
-        "migrate",
-        "-path",
-        "/migration",
-        "-database",
-        "postgres://${DB_USERNAME}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=${DB_SSLMODE}"
-      ]
+      - /bin/sh
+      - -ec
+      - |
+        export PGUSER="$${DB_USERNAME}" PGPASSWORD="$${DB_PASSWORD}" PGDATABASE="$${DB_NAME}"
+        exec migrate -path /migrations -database "postgres://$${DB_HOST}:$${DB_PORT}?sslmode=$${DB_SSLMODE}" "$$@"
+      - migrate
     command: ["up"]
     depends_on:
       postgres:
+        condition: service_healthy
+
+  wallet:
+    build:
+      context: .
+      dockerfile: deploy/wallet/Dockerfile
+    stop_grace_period: ${WALLET_STOP_GRACE_PERIOD:-15s}
+    env_file:
+      - config.env
+    environment:
+      HTTP_PORT: ${HTTP_PORT:-8080}
+    ports:
+      - "${HTTP_PORT:-8080}:${HTTP_PORT:-8080}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${HTTP_PORT:-8080}/ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  wallet-tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: deploy/wallet-tests/Dockerfile
+    env_file:
+      - config.env
+    environment:
+      WALLET_TEST_URL: http://wallet:${HTTP_PORT:-8080}
+    volumes:
+      - ./test-results:/results
+    depends_on:
+      wallet:
         condition: service_healthy
 
 volumes:

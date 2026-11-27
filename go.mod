@@ -4,8 +4,10 @@ go 1.27.4
 
 require (
 	github.com/jmoiron/sqlx v1.4.0
+	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/lib/pq v1.12.3
 	github.com/rs/zerolog v1.35.1
+	go.uber.org/mock v0.6.0
 )
 
 require (

@@ -28,7 +28,7 @@ func writeError(w http.ResponseWriter, err error) {
 		status := errCustom.Code()
 
 		if status >= 400 && status < 500 {
-			writeJSON(w, status, models.ErrorResponse{
+			writeJSON(w, status, models.MessageResponse{
 				Message: errCustom.Message(),
 			})
 			return
@@ -39,7 +39,7 @@ func writeError(w http.ResponseWriter, err error) {
 		log.Err(err).Msg("Can't unwrap custom error")
 	}
 
-	writeJSON(w, http.StatusInternalServerError, models.ErrorResponse{
+	writeJSON(w, http.StatusInternalServerError, models.MessageResponse{
 		Message: "Internal server error",
 	})
 }

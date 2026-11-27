@@ -1,18 +1,13 @@
 package http
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"uuid"
 
+	"github.com/gmalka/walletTest/internal/errorcustom"
 	"github.com/gmalka/walletTest/internal/models"
 )
-
-const (
-	deposit  = "DEPOSIT"
-	withdraw = "WITHDRAW"
-
 
 type WalletHandler struct {
 	service WallerService
@@ -22,46 +17,28 @@ func (h *WalletHandler) UpdateBalance(w http.ResponseWriter, r *http.Request) {
 	var req models.WalletRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, models.ErrorResponse{
-			Message: "Invalid request body",
-		})
+		writeError(w, errorcustom.InvalidRequestBody.WithCause(err).WithCode(http.StatusBadRequest))
 		return
 	}
 
 	id, err := uuid.Parse(req.WalletID)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, models.ErrorResponse{
-			Message: "Invalid wallet ID",
-		})
+		writeError(w, errorcustom.InvalidWalletID.WithCause(err).WithCode(http.StatusBadRequest))
 		return
 	}
 
-	switch req.OperationType {
-	case deposit:
-		err = h.service.Deposit(r.Context(), id, req.Amount)
-	case withdraw:
-		err = h.service.Withdraw(r.Context(), id, req.Amount)
-	default:
-		writeJSON(w, http.StatusBadRequest, models.ErrorResponse{
-			Message: "Invalid operation type",
-		})
-		return
-	}
-
-	if err != nil {
+	if err := h.service.UpdateBalance(r.Context(), id, req.OperationType, req.Amount); err != nil {
 		writeError(w, err)
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	writeJSON(w, http.StatusOK, models.MessageResponse{Message: "OK"})
 }
 
 func (h *WalletHandler) GetBalance(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, models.ErrorResponse{
-			Message: "Invalid wallet ID",
-		})
+		writeError(w, errorcustom.InvalidWalletID.WithCause(err).WithCode(http.StatusBadRequest))
 		return
 	}
 
@@ -74,6 +51,11 @@ func (h *WalletHandler) GetBalance(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, models.BalanceResponse{
 		Balance: balance,
 	})
+}
+
+func (h *WalletHandler) Ready(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, nil)
+	return
 }
 
 func NewWalletHandler(service WallerService) *WalletHandler {

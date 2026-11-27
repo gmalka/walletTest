@@ -28,7 +28,12 @@ func (e CustomError) WithCode(code  int) CustomError {
 }
 
 func (e CustomError) WithMsg(msg string) CustomError {
-    e.msg = msg
+    if e.msg == "" {
+        e.msg = msg
+        return e
+    }
+    
+    e.msg = fmt.Sprintf("%s: %s", msg, e.msg)
     return e
 }
 
